@@ -46,6 +46,36 @@
       </div>
     </div>
 
+    <!--Resumen del sensor elegido. "metricas" es null cuando el sensor no tiene lecturas.-->
+    <!--si no hay lecturas no se muestran-->
+    <template x-if="metricas">
+      <section class="metricas-sensor" aria-labelledby="titulo-metricas">
+        <h2 id="titulo-metricas" class="metricas-titulo">Resumen de los <span x-text="metricas.cantidad"></span> registros mostrados</h2>
+        <div class="metricas-grid">
+          <div class="metrica">
+            <span class="metrica-nombre">Última lectura</span>
+            <strong class="metrica-valor" x-text="metricas.ultima.valor + ' ' + unidad"></strong>
+            <span class="metrica-detalle" x-text="formatearFecha(metricas.ultima.fecha)"></span>
+          </div>
+          <div class="metrica">
+            <span class="metrica-nombre">Mínimo</span>
+            <strong class="metrica-valor" x-text="metricas.minima.valor + ' ' + unidad"></strong>
+            <span class="metrica-detalle" x-text="formatearFecha(metricas.minima.fecha)"></span>
+          </div>
+          <div class="metrica">
+            <span class="metrica-nombre">Máximo</span>
+            <strong class="metrica-valor" x-text="metricas.maxima.valor + ' ' + unidad"></strong>
+            <span class="metrica-detalle" x-text="formatearFecha(metricas.maxima.fecha)"></span>
+          </div>
+          <div class="metrica">
+            <span class="metrica-nombre">Promedio</span>
+            <strong class="metrica-valor" x-text="metricas.promedio + ' ' + unidad"></strong>
+            <span class="metrica-detalle" x-text="metricas.cantidad + ' lecturas'"></span>
+          </div>
+        </div>
+      </section>
+    </template>
+
     <figure class="chart-container" aria-labelledby="titulo-grafico">
       <figcaption id="titulo-grafico" x-text="tituloGrafico"></figcaption>
       <p class="muted" x-show="lecturasGrafico.length === 0">No hay lecturas para este sensor.</p>

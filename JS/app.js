@@ -151,6 +151,42 @@ document.addEventListener('alpine:init', () => {
         },
 
 
+        // Métricas de una lista de lecturas: última, mínima, máxima y promedio.
+        // Está en el store (y no en un componente) para poder reutilizarla en otras vistas, como el Dashboard.
+        // Devuelve null si no hay lecturas.
+        calcularMetricas(lecturas) {
+            if (lecturas.length === 0) {
+                return null;
+            }
+
+            // Se ordena una copia por fecha para no modificar la lista original.
+            //como cuando se tienen punteros y archivos por referencia
+            const ordenadas = [...lecturas].sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+            let minima = ordenadas[0];
+            let maxima = ordenadas[0];
+            let suma = 0;
+            ordenadas.forEach((l) => {
+                if (l.valor < minima.valor) {
+                    minima = l;
+                }
+                if (l.valor > maxima.valor) {
+                    maxima = l;
+                }
+                suma += l.valor;
+            });
+
+            return {
+                ultima: ordenadas[ordenadas.length - 1],
+                minima,
+                maxima,
+                // Number(...toFixed(2)) redondea a 2 decimales y quita ceros sobrantes (60.00 -> 60).
+                promedio: Number((suma / ordenadas.length).toFixed(2)),
+                cantidad: ordenadas.length
+            };
+        },
+
+
         //cultivo, usuarioId es provisorio hasta tener sesión real.
         //aquí el estado es false en vez de otra cosa porque puede estar desactivado o en mantenimiento
         agregarCultivo({ nombre, tipo, fecha, estacional = false, usuarioId = 1 }) {
@@ -897,6 +933,11 @@ document.addEventListener('alpine:init', () => {
         // Tabla: las más recientes primero.
         get lecturasTabla() {
             return [...this.lecturasGrafico].reverse();
+        },
+
+        // Resumen de las lecturas que se están mostrando (sigue el selector "Mostrar últimos").
+        get metricas() {
+            return Alpine.store('datos').calcularMetricas(this.lecturasGrafico);
         },
 
         // Convierte AAAA-MM-DD a DD-MM-AAAA.
