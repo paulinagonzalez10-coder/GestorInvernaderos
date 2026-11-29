@@ -199,6 +199,7 @@ document.addEventListener('alpine:init', () => {
             estacional
         };
         this.cultivos.push(cultivo);
+        this.guardarSesion();
         return cultivo;
         },
 
@@ -213,6 +214,7 @@ document.addEventListener('alpine:init', () => {
                 estado
             };
             this.sensores.push(sensor);
+            this.guardarSesion();
             return sensor;
         },
 
