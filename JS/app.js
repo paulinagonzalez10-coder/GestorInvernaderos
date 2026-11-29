@@ -85,32 +85,36 @@ document.addEventListener('alpine:init', () => {
         cambios = {};
     }
     
-    // Si no hay cambios guardados (null o indefinido), se usan los datos originales.
-    let cultivos;
-    if (cambios.cultivos != null) {
-        cultivos = cambios.cultivos;
-    } 
-    else {
-        cultivos = copiar(datosOriginales.cultivos);
-    }
+    //Voy a cambiar los bloques if-else por tipo para que use una función mejor
+    //Las listas de usuarios, cultivos, sensores y lecturas usan en teoría los mismo
+    //Por lo que estos bloques son redundantes
+    //además, 1000 líneas de código es mucho, hay que reducirlas.
 
-    let sensores;
-    if (cambios.sensores != null) {
-        sensores = cambios.sensores;
-    } 
-    else {
-        sensores = copiar(datosOriginales.sensores);
+    //function cargarLista(nombre)
+    //Duevuelve la lista guardada en la sesión o, si no hay cambios guardados (null o indefinido)
+    //devuelve una copia de los datos originales.
+
+    function cargarLista(nombre){
+        if (cambios[nombre] != null){
+            return cambios[nombre];
+        }
+        else{
+            return copiar(datosOriginales[nombre]);
+        }
     }
 
     Alpine.store('datos', {
-        usuarios: copiar(datosOriginales.usuarios),
-        lecturas: copiar(datosOriginales.lecturas),
-        cultivos,
-        sensores,
+        usuarios: cargarLista('usuarios'), 
+        lecturas: cargarLista('lecturas'),
+        cultivos: cargarLista('cultivos'),
+        sensores: cargarLista('sensores'),
 
-        //guardarSesion para guardar cambios de cultivos y sensores en la version de usuario en esa sesion en particular.
+        //guardarSesion para guardar todas las listas en la sesión actual
+        //Permite que los cambios se mantengan al apasar de una vista a otra
         guardarSesion(){
             sessionStorage.setItem(claveSesion, JSON.stringify({
+                usuarios: this.usuarios,
+                lecturas: this.lecturas,
                 cultivos: this.cultivos, 
                 sensores: this.sensores
             }));
