@@ -1030,7 +1030,7 @@ document.addEventListener('alpine:init', () => {
     //Restauración de valores iniciales en los datos al cverrar sesión
 
     document.addEventListener('click', (e) => { //e de evento
-        if(e.target.closest('button-logout')){
+        if(e.target.closest('.button-logout')){
             sessionStorage.removeItem(claveSesion);
         }
     });
