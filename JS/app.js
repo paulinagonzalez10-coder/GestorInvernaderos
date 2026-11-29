@@ -522,11 +522,7 @@ document.addEventListener('alpine:init', () => {
         this.mensajeSensor = `Sensor "${sensor.nombre}" eliminado.`;
         }
     }));
-    //Comienzo a pensar que estamos haciendo algo que no nos pedían,
-    //eso o es normal tener tantas líneas en un archivo js
-    //...no, creo que es lo normal
-    //el profe mostró algo similar el viernes pasado y era súper largo
-    //Hace sueño =-=
+
 
     // Administración de usuarios: listado con conteos, eliminación con confirmación
     // y alta de usuario nuevo (todo simulado sobre el store).
