@@ -722,7 +722,7 @@ document.addEventListener('alpine:init', () => {
     //-------------------------------------------------------------------------------------------------------------------------------------------------
     //Componente para el formulario de login.html
     //Busca el correo ingresado entre los usuarios registrados y redirige a la opágina de inicio que 
-    //corresponda según su rol: admin->admin.html y usuario->dashboard.html
+    //corresponda según su rol: admin->admin-dashboard.html y usuario->dashboard.html
     Alpine.data('login', () => ({
         correo: '',
         clave: '',
@@ -781,7 +781,7 @@ document.addEventListener('alpine:init', () => {
             //Rutas para las vistas por rol.
 
             if(usuario.rol === 'admin'){
-                window.location.href = 'Admin/admin.html';
+                window.location.href = 'Admin/admin-dashboard.html';
             }
             else{
                 window.location.href = 'Usuario/dashboard.html';

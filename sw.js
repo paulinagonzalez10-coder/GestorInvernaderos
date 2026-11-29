@@ -1,6 +1,6 @@
 // Service worker de la app (PWA). Guarda la interfaz en caché para que se pueda abrir sin conexión.
 // Subir este número cuando cambien los archivos, para que el navegador descargue la versión nueva.
-const CACHE = 'invernadero-v3';
+const CACHE = 'invernadero-v4';
 
 // Archivos locales de la app
 const ARCHIVOS = [
@@ -22,7 +22,7 @@ const ARCHIVOS = [
   'Vistas/Usuario/invernadero.html',
   'Vistas/Usuario/agregar.html',
   'Vistas/Usuario/estadisticas.html',
-  'Vistas/Admin/admin.html',
+  'Vistas/Admin/admin-dashboard.html',
   'Vistas/Admin/admin-usuarios.html',
   'Vistas/Admin/admin-invernaderos.html'
 ];
