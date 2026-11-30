@@ -2,15 +2,15 @@
 
     "name": "gestor-invernaderos-backend",
     "version": "1.0.0",
-    "description": "Backend para el gestor de invernaderos GL"
+    "description": "Backend para el gestor de invernaderos GL",
     "main": "index.js",
     "scripts": {
-        "start": "node index.js",
+        "start": "node index.js"
     },
     "dependencies": {
-     "cors": "2.8.6"
-     "dotenv": "18.0.10"
-     "express": "5.3.0"
+     "cors": "2.8.6",
+     "dotenv": "18.0.10",
+     "express": "5.3.0",
      "mongoose": "9.13.1"  
 
     }
