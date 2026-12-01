@@ -9,7 +9,7 @@ const usuarioSchema = new mongoose.Schema({
 
     plantas: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Planta' }],
     sensores: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Sensor' }],
-}
+},
 
 {timestamps: true});
 
