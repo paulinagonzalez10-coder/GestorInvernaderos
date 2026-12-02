@@ -1,16 +1,17 @@
 const mongoose = require('mongoose');
 
 const usuarioSchema = new mongoose.Schema({
-  nombre: {type: String, required: true, trim: true},
-  correo: {type: String, required: true, unique: true, trim: true},
-  rol: {type: String, required: true, enum: ['admin', 'usuario'], default: 'usuario'},
-    
-    tieneInvernadero: {type: Boolean, default: function() { return this.rol !== 'admin'; }},
+  nombre: { type: String, required: true, trim: true },
 
-    plantas: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Planta' }],
-    sensores: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Sensor' }],
+  // agregué lowercase: true para que así "Juan@..." y "juan@..." sean el mismo usuario
+  correo: { type: String, required: true, unique: true, trim: true, lowercase: true },
+
+  // Contraseña hasheada
+  // select: false -> no se incluye en las consultas, salvo que se pida con .select('+clave').
+  clave: { type: String, required: true, select: false },
+  rol: { type: String, required: true, enum: ['admin', 'usuario'], default: 'usuario' }
 },
+{ timestamps: true });
 
-{timestamps: true});
-
-module.exports = mongoose.model('Usuario', usuarioSchema);
+// El tercer parámetro es el nombre de la colección en MongoDB.
+module.exports = mongoose.model('Usuario', usuarioSchema, 'usuarios');
