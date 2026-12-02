@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const plantaSchema = new mongoose.Schema({
+const cultivoSchema = new mongoose.Schema({
     nombre: {type: String, required: true, trim: true},
     tipo: {type: String, enum: ['Flor', 'Arbol', 'Comestible'], required: true},
     estacion: {type: Boolean, required: true, default: false},
@@ -8,4 +8,4 @@ const plantaSchema = new mongoose.Schema({
 },
 {timestamps: true});
 
-module.exports = mongoose.model('Planta', plantaSchema);
+module.exports = mongoose.model('Cultivo', cultivoSchema);
