@@ -21,13 +21,19 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.get('/:id', async (req, res) => {
+// DELETE, no GET, porque un GET nunca debe modificar datos.
+// Con GET, bastaba abrir /usuarios/<id> en el navegador para eliminar la cuenta.
+//El profe comentó que se podía hacer esto en una clase y que había que tener cuidado.
+router.delete('/:id', async (req, res) => {
     try {
-     await Usuario.findByIdAndDelete(req.params.id);
-     res.json({ message: 'Usuario eliminado' });
+        const usuarioEliminado = await Usuario.findByIdAndDelete(req.params.id);
+        if (!usuarioEliminado) {
+            return res.status(404).json({ message: 'Usuario no encontrado' });
+        }
+        res.json({ message: 'Usuario eliminado' });
     } catch (err) {
-     res.status(500).json({ message: err.message });
-    }   
+        res.status(500).json({ message: err.message });
+    }
 });
 
 module.exports = router;

@@ -21,6 +21,16 @@ app.get('/health', (req, res) => {   // <- antes '/api/health'
   });
 });
 
+// Montar los routers
+app.use('/cultivos', require('./rutas/cultivos'));
+app.use('/sensores', require('./rutas/sensores'));
+app.use('/usuarios', require('./rutas/usuarios'));
+
+// Cualquier ruta que no exista llega aquí.
+app.use((req, res) => {
+  res.status(404).json({ message: 'Ruta no encontrada' });
+});
+
 // Primero se conecta a MongoDB y recién después se abre el puerto.
 // Si la conexión falla, db.js termina el proceso y el servidor nunca queda escuchando.
 //Es lo que explicó el profe de las promesas en el código

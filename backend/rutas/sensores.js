@@ -43,7 +43,8 @@ router.delete('/:id', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
     try {
-        const sensorActualizado = await Sensor.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        // runValidators: sin esto, Mongoose NO revisa el esquema al actualizar
+        const sensorActualizado = await Sensor.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
         if (!sensorActualizado) {
             return res.status(404).json({ message: 'Sensor no encontrado' });
         }

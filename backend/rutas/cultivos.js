@@ -47,7 +47,8 @@ router.delete('/:id', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
     try {
-        const cultivoActualizado = await Cultivo.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        // runValidators: sin esto, Mongoose NO revisa el esquema al actualizar
+        const cultivoActualizado = await Cultivo.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
         if (!cultivoActualizado) {
             return res.status(404).json({ message: 'Cultivo no encontrado' });
         }
@@ -56,3 +57,5 @@ router.put('/:id', async (req, res) => {
         res.status(400).json({ message: err.message });
     }
 });
+
+module.exports = router;
