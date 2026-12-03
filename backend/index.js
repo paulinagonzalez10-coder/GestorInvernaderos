@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const conectarDB = require('./config/db');
+const manejarErrores = require('./middlewares/manejarErrores');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,6 +31,9 @@ app.use('/usuarios', require('./rutas/usuarios'));
 app.use((req, res) => {
   res.status(404).json({ message: 'Ruta no encontrada' });
 });
+
+//Manejo de errores: siempre al final. Convierte los errores en respuestas JSON con su código HTTP.
+app.use(manejarErrores);
 
 // Primero se conecta a MongoDB y recién después se abre el puerto.
 // Si la conexión falla, db.js termina el proceso y el servidor nunca queda escuchando.
