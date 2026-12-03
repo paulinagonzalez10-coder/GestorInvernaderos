@@ -14,6 +14,11 @@ async function crear(req, res) {
   res.status(201).json(usuario);
 }
 
+async function actualizar(req, res) {
+  const usuario = await usuarioServicio.actualizar(req.params.id, req.body);
+  res.json(usuario);
+}
+
 async function eliminar(req, res) {
   await usuarioServicio.eliminar(req.params.id);
   res.json({ message: 'Usuario y sus registros eliminados' });
