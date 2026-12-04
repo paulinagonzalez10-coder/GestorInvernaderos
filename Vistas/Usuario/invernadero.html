@@ -48,7 +48,8 @@
         </select>
       </div>
     </div>
-    <p class="muted" x-show="cultivosVisibles.length === 0" role="status">
+    <p class="muted" role="status" x-show="$store.datos.cargando">Cargando datos...</p>
+    <p class="muted" x-show="!$store.datos.cargando && cultivosVisibles.length === 0" role="status">
       No hay cultivos para este filtro.
       <button type="button" class="button-secundario" @click="limpiarFiltro()" x-show="filtroTipo !== ''">Quitar filtro</button>
     </p>
@@ -92,8 +93,8 @@
       <div>
         <label for="edit-cultivo-tipo">Tipo</label>
         <select id="edit-cultivo-tipo" x-model="formCultivo.tipo" :aria-invalid="String(Boolean(erroresCultivo.tipo))">
-          <template x-for="tipoCultivo in $store.datos.tiposCultivo" :key="tipoCultivo">
-            <option :value="tipoCultivo" x-text="tipoCultivo"></option>
+          <template x-for="tipo in $store.datos.tiposCultivo" :key="tipo">
+            <option :value="tipo" x-text="tipo"></option>
           </template>
         </select>
         <span class="campo-error" x-show="erroresCultivo.tipo" x-text="erroresCultivo.tipo"></span>
@@ -121,7 +122,6 @@
         <thead>
           <tr>
             <th>Nombre</th>
-            <th>Tipo</th>
             <th>Descripción</th>
             <th>Unidad</th>
             <th>Estado</th>
@@ -132,7 +132,6 @@
           <template x-for="sensor in $store.datos.sensores" :key="sensor.id">
           <tr>
             <td x-text="sensor.nombre"></td>
-            <td x-text="sensor.tipo || 'Otro'"></td>
             <td x-text="sensor.descripcion"></td>
             <td x-text="sensor.unidad"></td>
             <td><span :class="$store.datos.visualEstado(sensor.estado).clase" x-text="$store.datos.visualEstado(sensor.estado).icono + ' ' + sensor.estado"></span></td>
@@ -150,15 +149,11 @@
     <!--Edición de sensores-->
     <form class="edit-panel" x-show="sensorEditandoId !== null" @submit.prevent="guardarEdicion()" novalidate>
       <h3>Editar sensor</h3>
-      <p class="muted">Sensor: <strong x-text="nombreSensor"></strong> (el nombre no se puede cambiar)</p>
+      <p class="muted">Editando sensor: <strong x-text="nombreSensor"></strong></p>
       <div>
-        <label for="edit-sensor-tipo">Tipo</label>
-        <select id="edit-sensor-tipo" x-model="formSensor.tipo" :aria-invalid="String(Boolean(erroresSensor.tipo))">
-          <template x-for="tipoSensor in $store.datos.tiposSensor" :key="tipoSensor">
-            <option :value="tipoSensor" x-text="tipoSensor"></option>
-          </template>
-        </select>
-        <span class="campo-error" x-show="erroresSensor.tipo" x-text="erroresSensor.tipo"></span>
+        <label for="edit-sensor-nombre">Nombre</label>
+        <input id="edit-sensor-nombre" type="text" maxlength="80" x-model="formSensor.nombre" :aria-invalid="String(Boolean(erroresSensor.nombre))">
+        <span class="campo-error" x-show="erroresSensor.nombre" x-text="erroresSensor.nombre"></span>
       </div>
       <div>
         <label for="edit-sensor-descripcion">Descripción</label>

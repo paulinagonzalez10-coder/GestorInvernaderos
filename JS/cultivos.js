@@ -8,7 +8,7 @@ document.addEventListener('alpine:init', () => {
         orden: 'fecha-asc',
         resultado: [], // cultivos que devuelve la API para el filtro y orden elegidos
 
-        // El filtro por tipo y el orden se consultan al backend
+        // El filtro por tipo y el orden se consultan al backend (lo pide el enunciado).
         init() {
             this.$watch('filtroTipo', () => this.consultar());
             this.$watch('orden', () => this.consultar());
@@ -83,24 +83,27 @@ document.addEventListener('alpine:init', () => {
         return Object.keys(errores).length === 0;
         },
 
-        guardarEdicion() {
+        async guardarEdicion() {
         this.mensajeCultivo = '';
         if (!this.validarEdicion()) {
             return;
         }
         const nombre = this.formCultivo.nombre.trim();
-        Alpine.store('datos').actualizarCultivo(this.cultivoEditandoId, {
+        const cultivo = await Alpine.store('datos').actualizarCultivo(this.cultivoEditandoId, {
             nombre,
             tipo: this.formCultivo.tipo,
             fecha: this.formCultivo.fecha,
             estacional: this.formCultivo.estacional
         });
+        if (!cultivo) {
+            return; // el store ya mostró el error y el formulario queda abierto para corregir
+        }
         this.mensajeCultivo = `Cultivo "${nombre}" actualizado.`;
         this.cancelarEdicion();
         },
 
         // Pide confirmación antes de borrar.
-        eliminarCultivo(cultivo) {
+        async eliminarCultivo(cultivo) {
             const confirmar = window.confirm(`¿Eliminar el cultivo "${cultivo.nombre}"? Esta acción no se puede deshacer.`);
             if (!confirmar) {
                 return;
@@ -108,7 +111,9 @@ document.addEventListener('alpine:init', () => {
             if (this.cultivoEditandoId === cultivo.id) {
                 this.cancelarEdicion();
             }
-            Alpine.store('datos').eliminarCultivo(cultivo.id);
+            if (!await Alpine.store('datos').eliminarCultivo(cultivo.id)) {
+                return; // el store ya mostró el error
+            }
             this.mensajeCultivo = `Cultivo "${cultivo.nombre}" eliminado.`;
         }
     }));

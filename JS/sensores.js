@@ -2,12 +2,12 @@
 
 document.addEventListener('alpine:init', () => {
 
-    // Edición y eliminación de sensores (simulada). El nombre no se
-    // cambia porque las lecturas se relacionan con el sensor por ese nombre.
+    // Edición y eliminación de sensores. Si cambia el nombre, el backend
+    // también renombra sus lecturas (en cascada).
     Alpine.data('edicionSensores', () => ({
         sensorEditandoId: null,
         nombreSensor: '',
-        formSensor: { tipo: 'Otro', descripcion: '', unidad: '', estado: 'Activo' },
+        formSensor: { nombre: '', descripcion: '', unidad: '', estado: 'Activo' },
         erroresSensor: {},
         mensajeSensor: '',
 
@@ -15,7 +15,7 @@ document.addEventListener('alpine:init', () => {
             this.sensorEditandoId = sensor.id;
             this.nombreSensor = sensor.nombre;
             this.formSensor = {
-                tipo: sensor.tipo || 'Otro',
+                nombre: sensor.nombre,
                 descripcion: sensor.descripcion,
                 unidad: sensor.unidad,
                 estado: sensor.estado
@@ -32,9 +32,13 @@ document.addEventListener('alpine:init', () => {
         validarEdicion() {
             const s = this.formSensor;
             const errores = {};
+            const nombre = s.nombre.trim();
 
-            if (!Alpine.store('datos').tiposSensor.includes(s.tipo)) {
-                errores.tipo = 'Selecciona el tipo de sensor.';
+            if (!nombre) {
+                errores.nombre = 'Ingresa el nombre del sensor.';
+            }
+            else if (Alpine.store('datos').sensores.some((otro) => otro.id !== this.sensorEditandoId && otro.nombre.toLowerCase() === nombre.toLowerCase())) {
+                errores.nombre = 'Ya tienes un sensor con ese nombre. Elige otro.';
             }
             if (!s.descripcion.trim()) {
                 errores.descripcion = 'Ingresa una descripción del sensor.';
@@ -47,23 +51,26 @@ document.addEventListener('alpine:init', () => {
             return Object.keys(errores).length === 0;
         },
 
-        guardarEdicion() {
+        async guardarEdicion() {
             this.mensajeSensor = '';
              if (!this.validarEdicion()) {
                 return;
             }
-            Alpine.store('datos').actualizarSensor(this.sensorEditandoId, {
-                tipo: this.formSensor.tipo,
+            const sensor = await Alpine.store('datos').actualizarSensor(this.sensorEditandoId, {
+                nombre: this.formSensor.nombre.trim(),
                 descripcion: this.formSensor.descripcion.trim(),
                 unidad: this.formSensor.unidad.trim(),
                 estado: this.formSensor.estado
             });
-            this.mensajeSensor = `Sensor "${this.nombreSensor}" actualizado.`;
+            if (!sensor) {
+                return; // el store ya mostró el error
+            }
+            this.mensajeSensor = `Sensor "${sensor.nombre}" actualizado.`;
             this.cancelarEdicion();
         },
 
         // Pide confirmación antes de borrar.
-        eliminarSensor(sensor) {
+        async eliminarSensor(sensor) {
         const confirmar = window.confirm(`¿Eliminar el sensor "${sensor.nombre}"? Esta acción no se puede deshacer.`);
         if (!confirmar) {
             return;
@@ -71,9 +78,10 @@ document.addEventListener('alpine:init', () => {
         if (this.sensorEditandoId === sensor.id) {
             this.cancelarEdicion();
         }
-        Alpine.store('datos').eliminarSensor(sensor.id);
+        if (!await Alpine.store('datos').eliminarSensor(sensor.id)) {
+            return; // el store ya mostró el error
+        }
         this.mensajeSensor = `Sensor "${sensor.nombre}" eliminado.`;
         }
     }));
-    
 });
