@@ -77,35 +77,43 @@ document.addEventListener('alpine:init', () => {
             return Object.keys(errores).length === 0;
             },
 
-        enviarCultivo() {
+         async enviarCultivo() {
             this.exito = '';
             if (!this.validarCultivo()) {
                 return;
             }
             const nombre = this.cultivo.nombre.trim();
-            Alpine.store('datos').agregarCultivo({
+            try {
+                await Alpine.store('datos').agregarCultivo({
                 nombre,
                 tipo: this.cultivo.tipo,
                 fecha: this.cultivo.fecha,
                 estacional: this.cultivo.estacional
             });
+            } catch (err) {
+                return; // el store ya mostró el error
+            }
             this.cultivo = { nombre: '', tipo: '', fecha: '', estacional: false };
             this.exito = `Cultivo "${nombre}" creado.`;
         },
 
-        enviarSensor() {
+        async enviarSensor() {
             this.exito = '';
             if (!this.validarSensor()) {
                 return;
             }
             const nombre = this.sensor.nombre.trim();
-            Alpine.store('datos').agregarSensor({
+            try {
+                await Alpine.store('datos').agregarSensor({
                 nombre,
                 tipo: this.sensor.tipo,
                 descripcion: this.sensor.descripcion.trim(),
                 unidad: this.sensor.unidad.trim(),
                 estado: this.sensor.estado
             });
+            } catch (err) {
+                return; // el store ya mostró el error
+            }
             this.sensor = { nombre: '', tipo: '', descripcion: '', unidad: '', estado: 'Activo' };
             this.exito = `Sensor "${nombre}" creado.`;
         }

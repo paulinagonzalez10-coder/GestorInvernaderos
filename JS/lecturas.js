@@ -17,6 +17,15 @@ document.addEventListener('alpine:init', () => {
             // Cada vez que cambia el sensor o la cantidad de registros, se actualiza el gráfico.
             this.$watch('sensorNombre', () => this.actualizarGrafico());
             this.$watch('limite', () => this.actualizarGrafico());
+
+            // Los datos llegan desde la API después de que se crea el componente:
+            // cuando terminan de cargar, se elige el primer sensor y se dibuja el gráfico.
+            this.$watch('$store.datos.cargando', () => {
+                if (!this.sensorNombre && this.sensoresConLecturas[0]) {
+                    this.sensorNombre = this.sensoresConLecturas[0].nombre;
+                }
+                this.actualizarGrafico();
+            });
         },
 
         // Sensores que tienen al menos una lectura.
@@ -56,10 +65,11 @@ document.addEventListener('alpine:init', () => {
             return Alpine.store('datos').calcularMetricas(this.lecturasGrafico);
         },
 
-        // Convierte AAAA-MM-DD a DD-MM-AAAA.
+        // Convierte AAAA-MM-DDTHH:MM a DD-MM-AAAA HH:MM (las lecturas ahora tienen hora).
         formatearFecha(fecha) {
-            const [anio, mes, dia] = fecha.split('-');
-            return `${dia}-${mes}-${anio}`;
+            const [soloFecha, hora] = fecha.split('T');
+            const [anio, mes, dia] = soloFecha.split('-');
+            return hora ? `${dia}-${mes}-${anio} ${hora}` : `${dia}-${mes}-${anio}`;
             //pensar que esto antes era un ejercicio completo evaluado en progra
         },
 

@@ -56,7 +56,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         get datosRecolectados() {
-            return Alpine.store('datos').lecturas.length;
+            return Alpine.store('datos').totalLecturas;
         }
     }));
 
@@ -113,10 +113,10 @@ document.addEventListener('alpine:init', () => {
                 return this.recursos;
             } 
             else {
-                const id = Number(this.usuarioId);
-                return this.recursos.filter((r) => r.usuarioId === id); //r de recursos
+                // Los ids de MongoDB son texto, así que se comparan sin convertir a número.
+                return this.recursos.filter((r) => r.usuarioId === this.usuarioId); //r de recursos
             }
         }
     }));
 
-});
+}); 

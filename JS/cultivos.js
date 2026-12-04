@@ -6,6 +6,26 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('filtroCultivos', () => ({
         filtroTipo: '',
         orden: 'fecha-asc',
+        resultado: [], // cultivos que devuelve la API para el filtro y orden elegidos
+
+        // El filtro por tipo y el orden se consultan al backend
+        init() {
+            this.$watch('filtroTipo', () => this.consultar());
+            this.$watch('orden', () => this.consultar());
+            this.$watch('$store.datos.versionCultivos', () => this.consultar());
+            this.$watch('$store.datos.cargando', () => this.consultar());
+        },
+
+        async consultar() {
+            if (Alpine.store('datos').cargando) {
+                return;
+            }
+            try {
+                this.resultado = await Alpine.store('datos').consultarCultivos(this.filtroTipo, this.orden);
+            } catch (err) {
+                window.alert(`No se pudieron consultar los cultivos: ${err.message}`);
+            }
+        },
 
         // Tipos ordenados alfabéticamente, para el selector.
         get tipos() {
@@ -13,28 +33,9 @@ document.addEventListener('alpine:init', () => {
         return [...new Set(tipos)].sort((a, b) => a.localeCompare(b, 'es'));
         },
 
-        // Cultivos filtrados por tipo y ordenados por fecha (sin modificar el store).
+        // Cultivos filtrados y ordenados por el backend.
         get cultivosVisibles() {
-        const lista = Alpine.store('datos').cultivos
-            .filter((c) => this.filtroTipo === '' || c.tipo === this.filtroTipo);
-
-            lista.sort((a, b) => {
-                // Las fechas en formato AAAA-MM-DD se comparan bien como texto c:
-                let resultado = 0;
-                if (a.fecha < b.fecha) {
-                resultado = -1;
-                } 
-                else if (a.fecha > b.fecha) {
-                resultado = 1;
-                }
-
-                // Para orden descendente se invierte el resultado.
-                if (this.orden === 'fecha-desc') {
-                resultado = -resultado;
-                }
-                return resultado;
-            });
-        return lista;
+            return this.resultado;
         },
 
         limpiarFiltro() {
