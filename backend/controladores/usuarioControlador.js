@@ -24,4 +24,9 @@ async function eliminar(req, res) {
   res.json({ message: 'Usuario y sus registros eliminados' });
 }
 
-module.exports = { listar, crear, actualizar, eliminar };
+// GET /usuarios/datos-globales
+async function datosGlobales(req, res) {
+  res.json(await usuarioServicio.datosGlobales());
+}
+
+module.exports = { listar, crear, actualizar, eliminar, datosGlobales };

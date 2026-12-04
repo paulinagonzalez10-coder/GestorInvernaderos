@@ -77,4 +77,16 @@ async function eliminar(id) {
   await usuarioRepositorio.eliminar(id);
 }
 
-module.exports = { listar, crear, actualizar, eliminar };
+//Datos de todos los invernaderos, para el panel del administrador
+//(resumen global e invernaderos globales con filtro por usuario).
+async function datosGlobales() {
+  const [usuarios, cultivos, sensores, totalLecturas] = await Promise.all([
+    usuarioRepositorio.buscar({}),
+    cultivoRepositorio.buscar({}, { fecha: 1 }),
+    sensorRepositorio.buscar({}),
+    lecturaRepositorio.contar({})
+  ]);
+  return { usuarios, cultivos, sensores, totalLecturas };
+}
+
+module.exports = { listar, crear, actualizar, eliminar, datosGlobales };

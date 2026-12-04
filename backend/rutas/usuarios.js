@@ -4,6 +4,7 @@ const router = express.Router();
 const usuarioControlador = require('../controladores/usuarioControlador');
 
 router.get('/', usuarioControlador.listar);
+router.get('/datos-globales', usuarioControlador.datosGlobales);
 router.post('/', usuarioControlador.crear);
 router.put('/:id', usuarioControlador.actualizar);
 router.delete('/:id', usuarioControlador.eliminar);
