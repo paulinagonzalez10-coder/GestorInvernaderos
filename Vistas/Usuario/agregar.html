@@ -48,9 +48,13 @@
     </div>
     <div>
       <label for="tipoCultivo">Tipo de cultivo</label>
-      <input id="tipoCultivo" type="text" maxlength="60" x-model="cultivo.tipo" required
-             :aria-invalid="ariaInvalido(erroresCultivo, 'tipo')" aria-describedby="error-tipoCultivo">
-      <p class="campo-error" id="error-tipoCultivo" x-show="erroresCultivo.tipo" x-text="erroresCultivo.tipo"></p>
+      <select id="tipoCultivo" x-model="cultivo.tipo" required
+              :aria-invalid="ariaInvalido(erroresCultivo, 'tipo')" aria-describedby="error-tipoCultivo">
+        <option value="" disabled>Selecciona un tipo</option>
+        <template x-for="tipoCultivo in $store.datos.tiposCultivo" :key="tipoCultivo">
+          <option :value="tipoCultivo" x-text="tipoCultivo"></option>
+        </template>
+      </select>
     </div>
     <div>
       <label for="fecha">Fecha de cultivo</label>
@@ -68,6 +72,17 @@
       <input id="nombreSensor" type="text" maxlength="80" x-model="sensor.nombre" required
              :aria-invalid="ariaInvalido(erroresSensor, 'nombre')" aria-describedby="error-nombreSensor">
       <p class="campo-error" id="error-nombreSensor" x-show="erroresSensor.nombre" x-text="erroresSensor.nombre"></p>
+    </div>
+    <div>
+      <label for="tipoSensor">Tipo de sensor</label>
+      <select id="tipoSensor" x-model="sensor.tipo" required
+              :aria-invalid="ariaInvalido(erroresSensor, 'tipo')" aria-describedby="error-tipoSensor">
+        <option value="" disabled>Selecciona un tipo</option>
+        <template x-for="tipoSensor in $store.datos.tiposSensor" :key="tipoSensor">
+          <option :value="tipoSensor" x-text="tipoSensor"></option>
+        </template>
+      </select>
+      <p class="campo-error" id="error-tipoSensor" x-show="erroresSensor.tipo" x-text="erroresSensor.tipo"></p>
     </div>
     <div>
       <label for="descripcion">Descripción</label>

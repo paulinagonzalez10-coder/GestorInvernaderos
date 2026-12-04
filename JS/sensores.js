@@ -7,7 +7,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('edicionSensores', () => ({
         sensorEditandoId: null,
         nombreSensor: '',
-        formSensor: { descripcion: '', unidad: '', estado: 'Activo' },
+        formSensor: { tipo: 'Otro', descripcion: '', unidad: '', estado: 'Activo' },
         erroresSensor: {},
         mensajeSensor: '',
 
@@ -15,6 +15,7 @@ document.addEventListener('alpine:init', () => {
             this.sensorEditandoId = sensor.id;
             this.nombreSensor = sensor.nombre;
             this.formSensor = {
+                tipo: sensor.tipo || 'Otro',
                 descripcion: sensor.descripcion,
                 unidad: sensor.unidad,
                 estado: sensor.estado
@@ -32,6 +33,9 @@ document.addEventListener('alpine:init', () => {
             const s = this.formSensor;
             const errores = {};
 
+            if (!Alpine.store('datos').tiposSensor.includes(s.tipo)) {
+                errores.tipo = 'Selecciona el tipo de sensor.';
+            }
             if (!s.descripcion.trim()) {
                 errores.descripcion = 'Ingresa una descripción del sensor.';
             }
@@ -49,6 +53,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             Alpine.store('datos').actualizarSensor(this.sensorEditandoId, {
+                tipo: this.formSensor.tipo,
                 descripcion: this.formSensor.descripcion.trim(),
                 unidad: this.formSensor.unidad.trim(),
                 estado: this.formSensor.estado

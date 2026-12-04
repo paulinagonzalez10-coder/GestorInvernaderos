@@ -9,7 +9,21 @@ document.addEventListener('alpine:init', () => {
         exito: '',
         errores: {},
         cultivo: { nombre: '', tipo: '', fecha: '', estacional: false },
-        sensor: { nombre: '', descripcion: '', unidad: '', estado: 'Activo' },
+        sensor: { nombre: '', tipo: '', descripcion: '', unidad: '', estado: 'Activo' },
+
+        //agregar.html muestra los errores con estos nombres. Como al cambiar de formulario
+        //se limpian los errores (cambiarTipo), los dos pueden leer la misma lista.
+        get erroresCultivo() {
+            return this.errores;
+        },
+        get erroresSensor() {
+            return this.errores;
+        },
+
+        // Valor de aria-invalid: le indica a los lectores de pantalla qué campo tiene error.
+        ariaInvalido(errores, campo) {
+            return errores[campo] ? 'true' : 'false';
+        },
 
         // Al cambiar de formulario se limpian errores y mensajes anteriores.
         cambiarTipo() {
@@ -24,8 +38,8 @@ document.addEventListener('alpine:init', () => {
         if (!c.nombre.trim()) {
             errores.nombre = 'Ingresa el nombre del cultivo.';
         }
-        if (!c.tipo.trim()) {
-            errores.tipo = 'Ingresa el tipo de cultivo (por ejemplo, Flor o Alimentario).';
+        if (!Alpine.store('datos').tiposCultivo.includes(c.tipo)) {
+            errores.tipo = 'Selecciona el tipo de cultivo.';
         }
         if (!c.fecha) {
             errores.fecha = 'Selecciona la fecha de cultivo.';
@@ -49,6 +63,9 @@ document.addEventListener('alpine:init', () => {
             else if (Alpine.store('datos').sensores.some((x) => x.nombre.toLowerCase() === nombre.toLowerCase())) {
                 errores.nombre = 'Ya existe un sensor con ese nombre. Elige otro.';
             }
+            if (!Alpine.store('datos').tiposSensor.includes(s.tipo)) {
+                errores.tipo = 'Selecciona el tipo de sensor.';
+            }
             if (!s.descripcion.trim()) {
                 errores.descripcion = 'Ingresa una descripción del sensor.';
             }
@@ -68,7 +85,7 @@ document.addEventListener('alpine:init', () => {
             const nombre = this.cultivo.nombre.trim();
             Alpine.store('datos').agregarCultivo({
                 nombre,
-                tipo: this.cultivo.tipo.trim(),
+                tipo: this.cultivo.tipo,
                 fecha: this.cultivo.fecha,
                 estacional: this.cultivo.estacional
             });
@@ -84,11 +101,12 @@ document.addEventListener('alpine:init', () => {
             const nombre = this.sensor.nombre.trim();
             Alpine.store('datos').agregarSensor({
                 nombre,
+                tipo: this.sensor.tipo,
                 descripcion: this.sensor.descripcion.trim(),
                 unidad: this.sensor.unidad.trim(),
                 estado: this.sensor.estado
             });
-            this.sensor = { nombre: '', descripcion: '', unidad: '', estado: 'Activo' };
+            this.sensor = { nombre: '', tipo: '', descripcion: '', unidad: '', estado: 'Activo' };
             this.exito = `Sensor "${nombre}" creado.`;
         }
     }));

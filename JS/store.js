@@ -34,6 +34,10 @@ document.addEventListener('alpine:init', () => {
         lecturas: cargarLista('lecturas'),
         cultivos: cargarLista('cultivos'),
         sensores: cargarLista('sensores'),
+        // Listas fijas de tipos: son las mismas que aceptan los modelos del backend
+        // (Cultivo.js y Sensores.js). Las usan los selectores de Agregar e Invernadero.
+        tiposCultivo: ['Alimentario', 'Flor', 'Árbol', 'Ornamental', 'Otro'],
+        tiposSensor: ['Temperatura', 'Humedad ambiente', 'Humedad de suelo', 'pH de suelo', 'Luminosidad', 'CO2', 'Otro'],
 
         //guardarSesion guarda todas las listas en la sesión, para que los cambios
         //(del usuario y del administrador) se mantengan al pasar de una vista a otra.
@@ -132,11 +136,12 @@ document.addEventListener('alpine:init', () => {
         },
 
         //sensor, usuarioId es provisorio hasta tener sesión real.
-        agregarSensor({ nombre, descripcion, unidad, estado = 'Activo', usuarioId = 1 }) {
+        agregarSensor({ nombre, tipo = 'Otro', descripcion, unidad, estado = 'Activo', usuarioId = 1 }) {
             const sensor = {
                 id: this.siguienteId(this.sensores),
                 usuarioId,
                 nombre,
+                tipo,
                 descripcion,
                 unidad,
                 estado

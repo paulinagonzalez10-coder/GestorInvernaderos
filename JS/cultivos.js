@@ -71,8 +71,8 @@ document.addEventListener('alpine:init', () => {
         if (!c.nombre.trim()) {
             errores.nombre = 'Ingresa el nombre del cultivo.';
         }
-        if (!c.tipo.trim()) {
-            errores.tipo = 'Ingresa el tipo de cultivo (por ejemplo, Flor o Alimentario).';
+        if (!Alpine.store('datos').tiposCultivo.includes(c.tipo)) {
+            errores.tipo = 'Selecciona el tipo de cultivo.';
         }
         if (!c.fecha) {
             errores.fecha = 'Selecciona la fecha de cultivo.';
@@ -90,7 +90,7 @@ document.addEventListener('alpine:init', () => {
         const nombre = this.formCultivo.nombre.trim();
         Alpine.store('datos').actualizarCultivo(this.cultivoEditandoId, {
             nombre,
-            tipo: this.formCultivo.tipo.trim(),
+            tipo: this.formCultivo.tipo,
             fecha: this.formCultivo.fecha,
             estacional: this.formCultivo.estacional
         });
