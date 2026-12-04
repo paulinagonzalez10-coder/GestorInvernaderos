@@ -1,6 +1,6 @@
 // Service worker de la app (PWA). Guarda la interfaz en caché para que se pueda abrir sin conexión.
 // Subir este número cuando cambien los archivos, para que el navegador descargue la versión nueva.
-const CACHE = 'invernadero-v4';
+const CACHE = 'invernadero-v5';
 
 // Archivos locales de la app
 const ARCHIVOS = [
@@ -10,7 +10,6 @@ const ARCHIVOS = [
   'Icons/icono-planta192.png',
   'Icons/icono-planta512.png',
   'JS/pwa.js',
-  'JS/datos-prueba.js',
   'JS/store.js',
   'JS/usuarios.js',
   'JS/cultivos.js',
@@ -54,6 +53,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
+  // Las respuestas de la API no se guardan en caché, tienen datos del usuario y deben estar al día.
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+    return;
+  }
   if (request.method !== 'GET') {
     return;
   }

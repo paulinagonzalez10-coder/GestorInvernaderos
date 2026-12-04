@@ -43,35 +43,33 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        ingresar() {
+        async ingresar() {
             this.error = '';
             if (!this.validar()) {
                 return;
             }
 
 
-            const correo = this.correo.trim().toLowerCase(); //para que si se escribe en mayúsculas igual funcione
-            const usuario = Alpine.store('datos').usuarios.find(
-                (u) => u.correo.toLowerCase() === correo && u.clave === this.clave //u de usuario
-            );
-
-            if(!usuario) {
-                this.error = 'Correo o contraseña ingresado incorrecto.';
+            // La API revisa el correo y la contraseña (hasheada) y responde con el usuario.
+            let usuario;
+            try {
+                usuario = await Alpine.store('datos').iniciarSesion(this.correo.trim(), this.clave);
+            } catch (err) {
+                this.error = err.message;
                 return;
             }
 
             //Rutas para las vistas por rol.
-
-            if(usuario.rol === 'admin'){
+            if (usuario.rol === 'admin') {
                 window.location.href = 'Admin/admin-dashboard.html';
             }
-            else{
+            else {
                 window.location.href = 'Usuario/dashboard.html';
             }
         }
     }));
 
-    //-----------------------------------------------------------------------------------------------------------------------
+    //----------------------------------------------------------------------------------------------------------------------
     // Administración de usuarios: listado con conteos, eliminación con confirmación
     // y alta de usuario nuevo (todo simulado sobre el store).
     Alpine.data('adminUsuarios', () => ({
