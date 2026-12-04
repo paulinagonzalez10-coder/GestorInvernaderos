@@ -13,4 +13,4 @@ const renombrarSensor = (sensorId, nombre) => Lectura.updateMany({ sensorId }, {
 const eliminarPorSensores = (sensorIds) => Lectura.deleteMany({ sensorId: { $in: sensorIds } });
 const contar = (filtro) => Lectura.countDocuments(filtro);
 
-module.exports = { ultimasDeSensor, eliminarPorSensor, eliminarPorSensores, contar };
+module.exports = { ultimasDeSensor, eliminarPorSensor, renombrarSensor, eliminarPorSensores, contar };

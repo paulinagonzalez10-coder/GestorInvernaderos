@@ -24,4 +24,4 @@ async function eliminar(req, res) {
   res.json({ message: 'Usuario y sus registros eliminados' });
 }
 
-module.exports = { listar, crear, eliminar };
+module.exports = { listar, crear, actualizar, eliminar };
